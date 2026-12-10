@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/rs/zerolog/log"
@@ -28,6 +29,8 @@ type DummyClient struct {
 
 	UserLogin *bridgev2.UserLogin
 	Connector *DummyConnector
+
+	challengePending atomic.Bool
 }
 
 var _ bridgev2.NetworkAPI = (*DummyClient)(nil)
@@ -172,6 +175,9 @@ func (tc *DummyClient) GetUserInfo(ctx context.Context, ghost *bridgev2.Ghost) (
 }
 
 func (dc *DummyClient) HandleMatrixMessage(ctx context.Context, msg *bridgev2.MatrixMessage) (message *bridgev2.MatrixMessageResponse, err error) {
+	if dc.challengePending.Load() {
+		return nil, errChallengeRequired
+	}
 	// Dummy message requests are accepted by sending a message.
 	if msg.Portal != nil && msg.Portal.MessageRequest {
 		msg.Portal.MessageRequest = false

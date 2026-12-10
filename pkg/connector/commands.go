@@ -24,6 +24,7 @@ import (
 
 var AllCommands = []commands.CommandHandler{
 	SendStateCommand,
+	ChallengeCommand,
 	NewRoomCommand,
 	NewRequestDMCommand,
 	NewRequestGroupCommand,
