@@ -28,9 +28,6 @@ var _ status.BridgeStateFiller = (*DummyClient)(nil)
 
 func (dc *DummyClient) FillBridgeState(state status.BridgeState) status.BridgeState {
 	if state.StateEvent == status.StateConnected && dc.challengePending.Load() {
-		state.StateEvent = status.StateTransientDisconnect
-		state.Error = "dummy-challenge-required"
-		state.Message = "Signal needs you to complete a verification before some messages can be sent. The bridge is still connected, but some messages will fail to send until you verify."
 		if state.Info == nil {
 			state.Info = make(map[string]any)
 		}
